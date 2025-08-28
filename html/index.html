@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Services - Modern Interface</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="main-container" class="hidden">
+        <!-- Background Effects -->
+        <div class="bg-effects">
+            <div class="bg-gradient"></div>
+            <div class="bg-particles"></div>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-truck-moving"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">Delivery Services</span>
+                        <span class="logo-subtitle">Professional Transport Solutions</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-display">
+                        <i class="fas fa-wallet"></i>
+                        <span id="player-money">$0</span>
+                    </div>
+                    <button class="close-btn" onclick="closeNUI()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn active" data-tab="dashboard" onclick="showTab('dashboard')">
+                <div class="nav-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-btn" data-tab="vehicles" onclick="showTab('vehicles')">
+                <div class="nav-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <span>Vehicles</span>
+            </button>
+            <button class="nav-btn" data-tab="jobs" onclick="showTab('jobs')">
+                <div class="nav-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <span>Active Jobs</span>
+            </button>
+            <button class="nav-btn" data-tab="stats" onclick="showTab('stats')">
+                <div class="nav-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <span>Statistics</span>
+            </button>
+            <button class="nav-btn" data-tab="settings" onclick="showTab('settings')">
+                <div class="nav-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span>Settings</span>
+            </button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Job Status Card -->
+                    <div class="dashboard-card job-status-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-briefcase"></i> Job Status</h3>
+                            <div class="status-indicator" id="job-status-indicator">
+                                <span class="status-dot"></span>
+                                <span id="status-text">Inactive</span>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="job-info" id="dashboard-job-info">
+                                <div class="info-item">
+                                    <span class="label">Current Deliveries:</span>
+                                    <span class="value" id="dashboard-completed">0</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="label">Total Assigned:</span>
+                                    <span class="value" id="dashboard-total">0</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="dashboard-progress"></div>
+                                    </div>
+                                    <span class="progress-text" id="dashboard-progress-text">0%</span>
+                                </div>
+                            </div>
+                            <div class="job-actions">
+                                <button class="btn btn-primary" onclick="showTab('vehicles')" id="start-job-btn">
+                                    <i class="fas fa-play"></i>
+                                    Start Working
+                                </button>
+                                <button class="btn btn-success hidden" onclick="collectPaycheck()" id="collect-pay-btn">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    Collect Pay
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats Card -->
+                    <div class="dashboard-card stats-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-bar"></i> Today's Performance</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="stat-grid">
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-number" id="quick-boxes">0</span>
+                                        <span class="stat-label">Boxes Delivered</span>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-number" id="quick-earned">$0</span>
+                                        <span class="stat-label">Earned</span>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-route"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-number" id="quick-trips">0</span>
+                                        <span class="stat-label">Trips</span>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <span class="stat-number" id="quick-time">0h</span>
+                                        <span class="stat-label">Time Worked</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Delivery Card -->
+                    <div class="dashboard-card delivery-card hidden" id="current-delivery-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-map-marker-alt"></i> Current Delivery</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="delivery-info">
+                                <div class="delivery-location">
+                                    <i class="fas fa-store"></i>
+                                    <span id="current-location-name">-</span>
+                                </div>
+                                <div class="delivery-details">
+                                    <div class="detail-item">
+                                        <span class="label">Boxes Required:</span>
+                                        <span class="value" id="current-boxes-required">0</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">Delivered:</span>
+                                        <span class="value" id="current-boxes-delivered">0</span>
+                                    </div>
+                                </div>
+                                <div class="delivery-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="current-delivery-progress"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instructions Card -->
+                    <div class="dashboard-card instructions-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-info-circle"></i> How It Works</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="instruction-steps">
+                                <div class="step">
+                                    <div class="step-number">1</div>
+                                    <div class="step-content">
+                                        <h4>Rent a Vehicle</h4>
+                                        <p>Choose from our fleet of delivery trucks</p>
+                                    </div>
+                                </div>
+                                <div class="step">
+                                    <div class="step-number">2</div>
+                                    <div class="step-content">
+                                        <h4>Pick Up Boxes</h4>
+                                        <p>Load boxes from your truck's cargo area</p>
+                                    </div>
+                                </div>
+                                <div class="step">
+                                    <div class="step-number">3</div>
+                                    <div class="step-content">
+                                        <h4>Make Deliveries</h4>
+                                        <p>Follow GPS to deliver to stores and houses</p>
+                                    </div>
+                                </div>
+                                <div class="step">
+                                    <div class="step-number">4</div>
+                                    <div class="step-content">
+                                        <h4>Get Paid</h4>
+                                        <p>Return to collect your earnings</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicles Tab -->
+            <div id="vehicles-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-truck"></i> Vehicle Fleet</h2>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search vehicles..." id="vehicle-search">
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="npc-warning" class="alert alert-warning hidden">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div class="alert-content">
+                        <h4>NPC Interaction Required</h4>
+                        <p>You need to interact with the rental NPC to rent or return vehicles!</p>
+                    </div>
+                </div>
+                
+                <div class="vehicles-grid" id="vehicles-list">
+                    <!-- Vehicles will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Jobs Tab -->
+            <div id="jobs-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-clipboard-list"></i> Active Jobs</h2>
+                    <div class="job-summary">
+                        <div class="summary-item">
+                            <span class="summary-value" id="jobs-completed">0</span>
+                            <span class="summary-label">Completed</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-value" id="jobs-total">0</span>
+                            <span class="summary-label">Total</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-value" id="jobs-progress">0%</span>
+                            <span class="summary-label">Progress</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="jobs-content">
+                    <div class="no-job hidden" id="no-active-job">
+                        <div class="no-job-icon">
+                            <i class="fas fa-clipboard"></i>
+                        </div>
+                        <h3>No Active Job</h3>
+                        <p>Rent a vehicle to start making deliveries and earning money</p>
+                        <button class="btn btn-primary" onclick="showTab('vehicles')">
+                            <i class="fas fa-truck"></i>
+                            Browse Vehicles
+                        </button>
+                    </div>
+
+                    <div class="active-job hidden" id="active-job-display">
+                        <div class="job-card">
+                            <div class="job-header">
+                                <h3>Current Delivery Route</h3>
+                                <div class="job-status">
+                                    <span class="status-badge active">Active</span>
+                                </div>
+                            </div>
+                            <div class="job-body">
+                                <div class="current-delivery" id="current-job-delivery">
+                                    <div class="delivery-header">
+                                        <h4><i class="fas fa-map-marker-alt"></i> <span id="job-location-name">Loading...</span></h4>
+                                        <div class="delivery-type">
+                                            <span class="type-badge" id="job-location-type">Store</span>
+                                        </div>
+                                    </div>
+                                    <div class="delivery-progress">
+                                        <div class="progress-info">
+                                            <span>Boxes: <span id="job-boxes-current">0</span>/<span id="job-boxes-total">0</span></span>
+                                            <span id="job-progress-percent">0%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" id="job-delivery-progress"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="job-actions">
+                                    <button class="btn btn-warning" onclick="returnVehicle()" id="job-return-btn">
+                                        <i class="fas fa-undo"></i>
+                                        Return Vehicle
+                                    </button>
+                                    <button class="btn btn-success" onclick="collectPaycheck()" id="job-collect-btn">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                        Collect Paycheck
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="stats-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-chart-line"></i> Performance Statistics</h2>
+                    <div class="time-filter">
+                        <button class="filter-btn active" data-period="today">Today</button>
+                        <button class="filter-btn" data-period="week">This Week</button>
+                        <button class="filter-btn" data-period="month">This Month</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon boxes">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+12%</span>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="total-boxes">0</div>
+                            <div class="stat-title">Boxes Delivered</div>
+                            <div class="stat-subtitle">Total packages delivered</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon earnings">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+8%</span>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="total-earned">$0</div>
+                            <div class="stat-title">Total Earned</div>
+                            <div class="stat-subtitle">Gross earnings</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon time">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+5%</span>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="total-time">0h</div>
+                            <div class="stat-title">Time Worked</div>
+                            <div class="stat-subtitle">Active working hours</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon trips">
+                                <i class="fas fa-route"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+15%</span>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="total-trips">0</div>
+                            <div class="stat-title">Trips Completed</div>
+                            <div class="stat-subtitle">Successful deliveries</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Performance Overview</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn active" data-chart="earnings">Earnings</button>
+                                <button class="chart-btn" data-chart="deliveries">Deliveries</button>
+                                <button class="chart-btn" data-chart="efficiency">Efficiency</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="performance-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-cog"></i> Settings</h2>
+                </div>
+
+                <div class="settings-sections">
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-gamepad"></i> Gameplay</h3>
+                        </div>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>GPS Route Display</h4>
+                                    <p>Show route to delivery locations on map</p>
+                                </div>
+                                <div class="setting-control">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="gps-route" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Auto-Accept Jobs</h4>
+                                    <p>Automatically accept new delivery assignments</p>
+                                </div>
+                                <div class="setting-control">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="auto-accept">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Delivery Notifications</h4>
+                                    <p>Show notifications for delivery updates</p>
+                                </div>
+                                <div class="setting-control">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="delivery-notifications" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-volume-up"></i> Audio & Visual</h3>
+                        </div>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Sound Effects</h4>
+                                    <p>Play notification sounds</p>
+                                </div>
+                                <div class="setting-control">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="sound-effects" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>UI Animations</h4>
+                                    <p>Enable interface animations and transitions</p>
+                                </div>
+                                <div class="setting-control">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="ui-animations" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Notification Position</h4>
+                                    <p>Choose where notifications appear</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select id="notification-position" class="select-input">
+                                        <option value="top-right">Top Right</option>
+                                        <option value="top-left">Top Left</option>
+                                        <option value="bottom-right">Bottom Right</option>
+                                        <option value="bottom-left">Bottom Left</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-tools"></i> Actions</h3>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-danger" onclick="returnVehicle()" id="settings-return-btn">
+                                <i class="fas fa-undo"></i>
+                                Return Vehicle
+                            </button>
+                            <button class="btn btn-success" onclick="collectPaycheck()" id="settings-paycheck-btn">
+                                <i class="fas fa-money-bill-wave"></i>
+                                Collect Paycheck
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetSettings()">
+                                <i class="fas fa-refresh"></i>
+                                Reset Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="loading-content">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <h3>Loading...</h3>
+                <p id="loading-text">Please wait while we process your request</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Selection Modal -->
+    <div id="vehicle-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeVehicleModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-vehicle-name">Vehicle Details</h3>
+                <button class="modal-close" onclick="closeVehicleModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="vehicle-preview">
+                    <div class="vehicle-image">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="vehicle-badges">
+                        <span class="badge badge-primary">Available</span>
+                        <span class="badge badge-success">Fuel Efficient</span>
+                    </div>
+                </div>
+                <div class="vehicle-specs">
+                    <div class="spec-item">
+                        <div class="spec-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="spec-info">
+                            <span class="spec-label">Rental Cost</span>
+                            <span class="spec-value" id="modal-rental-cost">$500</span>
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-icon">
+                            <i class="fas fa-weight-hanging"></i>
+                        </div>
+                        <div class="spec-info">
+                            <span class="spec-label">Cargo Capacity</span>
+                            <span class="spec-value" id="modal-capacity">Medium</span>
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-icon">
+                            <i class="fas fa-gas-pump"></i>
+                        </div>
+                        <div class="spec-info">
+                            <span class="spec-label">Fuel Efficiency</span>
+                            <span class="spec-value" id="modal-efficiency">Good</span>
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="spec-info">
+                            <span class="spec-label">Durability</span>
+                            <span class="spec-value" id="modal-durability">High</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="npc-rental-warning" class="alert alert-warning hidden">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div class="alert-content">
+                        <h4>NPC Interaction Required</h4>
+                        <p>You must interact with the rental NPC to rent vehicles!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeVehicleModal()">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn btn-primary" onclick="confirmVehicleRental()" id="confirm-rental-btn">
+                    <i class="fas fa-key"></i>
+                    Rent Vehicle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -123,7 +123,7 @@ end
 local createMain = config.useTarget and createMainTarget or createMainZone
 
 -- Main functions
-function getPaid()
+local function getPaid()
     TriggerServerEvent('qbx_truckerjob:server:getPaid')
 end
 
@@ -210,7 +210,7 @@ local function createElements()
     end)
 end
 
-function openMenuGarage()
+local function openMenuGarage()
     if jobActive then
         Utils.notify(Utils.localeStrings.error_vehicle_already_out, 'error')
         return

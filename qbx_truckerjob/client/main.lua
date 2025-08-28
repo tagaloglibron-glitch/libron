@@ -121,11 +121,38 @@ end
 
 -- NUI helpers
 local nuiOpen = false
+local function buildUiState()
+	local nextLabel, remainingHere, totalHere
+	if currentLocation and currentLocation.storeLabel then
+		nextLabel = currentLocation.storeLabel
+		remainingHere = (currentLocation.dropCount or 0) - (currentLocation.currentCount or 0)
+		totalHere = currentLocation.dropCount or 0
+	end
+	return {
+		action = 'state',
+		jobActive = jobActive,
+		jobStarted = jobStarted,
+		hasBox = hasBox,
+		completed = completedDeliveries,
+		total = totalDeliveries,
+		plate = currentPlate,
+		nextLabel = nextLabel,
+		remainingHere = remainingHere,
+		totalHere = totalHere,
+		vehicles = sharedConfig.vehicles or {}
+	}
+end
+
+local function pushUiState()
+	SendNUIMessage(buildUiState())
+end
+
 local function openNui()
 	if nuiOpen then return end
 	nuiOpen = true
 	SetNuiFocus(true, true)
-	SendNUIMessage({ action = 'show', vehicles = sharedConfig.vehicles or {} })
+	SendNUIMessage({ action = 'show' })
+	pushUiState()
 end
 
 local function closeNui()
@@ -153,16 +180,25 @@ RegisterNUICallback('nuiStart', function(_, cb)
 	end
 	jobStarted = true
 	notify('Job started. You can now deliver.', 'success')
+	pushUiState()
+	cb(true)
+end)
+
+RegisterNUICallback('nuiStop', function(_, cb)
+	returnVehicle(true)
+	pushUiState()
 	cb(true)
 end)
 
 RegisterNUICallback('nuiPaycheck', function(_, cb)
 	getPaid()
+	pushUiState()
 	cb(true)
 end)
 
 RegisterNUICallback('nuiReturn', function(_, cb)
 	returnVehicle(true)
+	pushUiState()
 	cb(true)
 end)
 
@@ -170,10 +206,11 @@ RegisterNUICallback('nuiRent', function(data, cb)
 	local model = data and data.model
 	if not model then cb(false) return end
 	TriggerServerEvent('qbx_truckerjob:server:doBail', model)
+	Citizen.SetTimeout(150, pushUiState)
 	cb(true)
 end)
 
--- NPC functions (abridged to essentials for this integration)
+-- NPC functions (placeholder in this simplified build)
 local function createNPC() end
 local function createRentalNPC() end
 local function deleteNPC() end
@@ -239,7 +276,7 @@ function returnVehicle(allowOnFoot)
 		deletedAny = true
 	elseif allowOnFoot and currentPlate then
 		local pcoords = GetEntityCoords(ped)
-		local veh = GetClosestVehicle(pcoords.x, pcoords.y, pcoords.z, 10.0, 0, 71)
+		local veh = GetClosestVehicle(pcoords.x, pcoords.y, pcoords.z, 15.0, 0, 71)
 		if veh ~= 0 and DoesEntityExist(veh) then
 			if GetVehicleNumberPlateText(veh) == currentPlate then
 				safeDeleteVehicle(veh)
@@ -281,6 +318,7 @@ function returnVehicle(allowOnFoot)
 	waitingForNextDelivery = false
 	notify(localeStrings.mission_job_completed, 'success')
 	if deletedAny then debugPrint('Vehicle deleted on return') end
+	pushUiState()
 end
 
 function openMenuGarage()
@@ -360,6 +398,7 @@ local function getInTrunk()
 		hasBox = true
 		deliveryTimeout = GetGameTimer() + (sharedConfig.boxGrab and sharedConfig.boxGrab.timeout or 300000)
 		notify(localeStrings.info_deliver_to_store or "Deliver the box to the store.", 'info')
+		pushUiState()
 		CreateThread(function()
 			while hasBox and GetGameTimer() < deliveryTimeout do Wait(1000) end
 			if hasBox then
@@ -367,6 +406,7 @@ local function getInTrunk()
 				if exports and exports.scully_emotemenu then exports.scully_emotemenu:cancelEmote() end
 				ClearPedTasks(ped)
 				hasBox = false
+				pushUiState()
 			end
 		end)
 	else
@@ -444,6 +484,7 @@ local function deliver()
 	completedDeliveries = completedDeliveries + 1
 	TriggerServerEvent('qbx_truckerjob:server:recordDrop')
 	notify((" Package delivered! %d/%d here"):format(currentLocation.currentCount, currentLocation.dropCount), "success")
+	pushUiState()
 	if currentLocation.currentCount >= currentLocation.dropCount then
 		if DoesBlipExist(currentBlip) then RemoveBlip(currentBlip) ClearAllBlipRoutes() currentBlip = 0 end
 		if currentLocation.zoneCombo and currentLocation.zoneCombo.remove then currentLocation.zoneCombo:remove() end
@@ -452,6 +493,7 @@ local function deliver()
 			DeleteEntity(currentLocation.npcPed)
 		end
 		currentLocation = {}
+		pushUiState()
 		if completedDeliveries >= totalDeliveries then
 			notify(" All deliveries complete! Return to depot.", "success")
 			createDepotReturnBlip()
@@ -462,6 +504,7 @@ local function deliver()
 				if newLocationIndex and newLocationIndex > 0 then
 					notify(" New delivery assigned", "info")
 					getNewLocation(newLocationIndex, newDrop)
+					pushUiState()
 				else
 					notify(" No more tasks, return to depot", "success")
 					createDepotReturnBlip()
@@ -473,8 +516,6 @@ local function deliver()
 end
 
 function getNewLocation(locationIndex, drop)
-	-- Same logic as provided earlier (abridged due to length), choosing a store/house and creating blip + target
-	-- For brevity, we'll fetch from sharedConfig and set currentLocation and blips.
 	local pool
 	if sharedConfig.deliveries and sharedConfig.deliveries.stores then pool = sharedConfig.deliveries.stores end
 	if not pool or not pool[locationIndex] then return false end
@@ -491,6 +532,7 @@ function getNewLocation(locationIndex, drop)
 	AddTextComponentString(currentLocation.storeLabel)
 	EndTextCommandSetBlipName(currentBlip)
 	notify((" New delivery: %s (%d boxes)"):format(currentLocation.storeLabel, currentLocation.dropCount), "success")
+	pushUiState()
 	return true
 end
 
@@ -511,6 +553,7 @@ function createDepotReturnBlip()
 	SetBlipRoute(currentBlip, true)
 	SetBlipRouteColour(currentBlip, 5)
 	returningToDepot = true
+	pushUiState()
 end
 
 local function createElement(location, spriteId)
@@ -550,6 +593,7 @@ local function setInitState()
 	waitingForNextDelivery = false
 	isDelivering = false
 	if driverNPC and DoesEntityExist(driverNPC) then DeleteEntity(driverNPC) driverNPC = nil end
+	pushUiState()
 end
 
 RegisterNetEvent('qbx_truckerjob:client:spawnVehicle', function(modelHash)
@@ -583,8 +627,7 @@ RegisterNetEvent('qbx_truckerjob:client:spawnVehicle', function(modelHash)
 	SetVehicleEngineOn(vehicle, true, true, false)
 	jobActive = true
 	jobStarted = false
-	Citizen.SetTimeout(20000, function() notify((" Deliveries Today: %d"):format(t
-otalDeliveries), "inform") end)
+	Citizen.SetTimeout(20000, function() notify((" Deliveries Today: %d"):format(totalDeliveries), "inform") end)
 	Citizen.SetTimeout(3000, function()
 		openTrunkDoors(vehicle)
 		if type(addBoxGrabTarget) == "function" then addBoxGrabTarget(vehicle) end
@@ -605,6 +648,7 @@ otalDeliveries), "inform") end)
 	end)
 	openNui()
 	notify('Press Start in the NUI to begin deliveries.', 'inform')
+	pushUiState()
 end)
 
 function assignDelivery(poolIndex, boxCount)
@@ -627,6 +671,7 @@ function assignDelivery(poolIndex, boxCount)
 	AddTextComponentString(currentLocation.storeLabel)
 	EndTextCommandSetBlipName(currentBlip)
 	notify((" Next delivery: %s (%d boxes)"):format(currentLocation.storeLabel, boxCount or 1), "success")
+	pushUiState()
 	return true
 end
 

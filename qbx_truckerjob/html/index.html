@@ -10,9 +10,15 @@
 	<div id="app" class="hidden">
 		<div class="panel">
 			<h1>Delivery Services</h1>
+			<div class="state">
+				<div><b>Plate:</b> <span id="s-plate">—</span></div>
+				<div><b>Progress:</b> <span id="s-progress">0/0</span></div>
+				<div><b>Next:</b> <span id="s-next">—</span> <span id="s-nextcnt"></span></div>
+			</div>
 			<div class="vehicles" id="vehicles"></div>
 			<div class="actions">
 				<button id="start">Start</button>
+				<button id="stop" class="warn">Stop</button>
 				<button id="paycheck">Paycheck</button>
 				<button id="return">Return Vehicle</button>
 				<button id="close" class="secondary">Close</button>

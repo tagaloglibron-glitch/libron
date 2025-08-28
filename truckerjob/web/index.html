@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Delivery Services</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="title">Delivery Services</div>
+          <button id="closeBtn" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="panel-body">
+          <div class="status">
+            <div><span class="dot" id="jobDot"></span><span id="jobStatus">Idle</span></div>
+            <div id="deliveryInfo">0 / 0 deliveries</div>
+          </div>
+
+          <div class="actions">
+            <button id="rentBtn" class="btn primary">Rent Vehicle</button>
+            <button id="returnBtn" class="btn danger">Return Vehicle</button>
+            <button id="paycheckBtn" class="btn">Get Paycheck</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="flow">
+            <button id="startBtn" class="btn success">Start Deliveries</button>
+            <button id="stopBtn" class="btn warning">Stop Job</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

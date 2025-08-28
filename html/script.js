@@ -97,40 +97,66 @@ const Utils = {
 
 // NUI Event Handlers
 window.addEventListener('message', function(event) {
-    const { action, data } = event.data;
-    
-    console.log('NUI Message received:', action, data);
-    
-    switch(action) {
-        case 'openNUI':
-            openNUI(data);
-            break;
-        case 'closeNUI':
-            closeNUI();
-            break;
-        case 'updateJobStatus':
-            updateJobStatus(data);
-            break;
-        case 'updatePlayerData':
-            updatePlayerData(data);
-            break;
-        case 'updateDeliveryProgress':
-            updateDeliveryProgress(data);
-            break;
-        case 'updateStats':
-            updateStats(data);
-            break;
-        case 'updatePermissions':
-            updatePermissions(data);
-            break;
-        case 'showNotification':
-            showNotification(data.message, data.type, data.duration);
-            break;
-        case 'updateVehicles':
-            updateVehicles(data);
-            break;
-        default:
-            console.warn('Unknown NUI action:', action);
+    try {
+        console.log('[TruckerJob JS] Received NUI message:', event.data);
+        
+        if (!event.data) {
+            console.error('[TruckerJob JS ERROR] No data in message');
+            return;
+        }
+        
+        const { action, data } = event.data;
+        
+        if (!action) {
+            console.error('[TruckerJob JS ERROR] No action in message data');
+            return;
+        }
+        
+        console.log('[TruckerJob JS] Processing action:', action, 'with data:', data);
+        
+        switch(action) {
+            case 'openNUI':
+                console.log('[TruckerJob JS] Opening NUI...');
+                openNUI(data);
+                break;
+            case 'closeNUI':
+                console.log('[TruckerJob JS] Closing NUI...');
+                closeNUI();
+                break;
+            case 'updateJobStatus':
+                console.log('[TruckerJob JS] Updating job status...');
+                updateJobStatus(data);
+                break;
+            case 'updatePlayerData':
+                console.log('[TruckerJob JS] Updating player data...');
+                updatePlayerData(data);
+                break;
+            case 'updateDeliveryProgress':
+                console.log('[TruckerJob JS] Updating delivery progress...');
+                updateDeliveryProgress(data);
+                break;
+            case 'updateStats':
+                console.log('[TruckerJob JS] Updating stats...');
+                updateStats(data);
+                break;
+            case 'updatePermissions':
+                console.log('[TruckerJob JS] Updating permissions...');
+                updatePermissions(data);
+                break;
+            case 'showNotification':
+                console.log('[TruckerJob JS] Showing notification...');
+                showNotification(data.message, data.type, data.duration);
+                break;
+            case 'updateVehicles':
+                console.log('[TruckerJob JS] Updating vehicles...');
+                updateVehicles(data);
+                break;
+            default:
+                console.warn('[TruckerJob JS] Unknown NUI action:', action);
+        }
+    } catch (error) {
+        console.error('[TruckerJob JS ERROR] Error processing NUI message:', error);
+        console.error('[TruckerJob JS ERROR] Event data was:', event.data);
     }
 });
 
@@ -147,40 +173,110 @@ document.addEventListener('keydown', function(event) {
 
 // Core NUI Functions
 function openNUI(data = {}) {
-    console.log('Opening NUI with data:', data);
-    
-    const container = document.getElementById('main-container');
-    container.classList.remove('hidden');
-    
-    // Update state
-    if (data.permissions) {
-        AppState.permissions = { ...AppState.permissions, ...data.permissions };
+    try {
+        console.log('[TruckerJob JS] Starting openNUI function with data:', data);
+        
+        // Check if container exists
+        const container = document.getElementById('main-container');
+        if (!container) {
+            console.error('[TruckerJob JS ERROR] main-container element not found!');
+            return;
+        }
+        
+        console.log('[TruckerJob JS] Container found, showing...');
+        container.classList.remove('hidden');
+        
+        // Update state with error checking
+        console.log('[TruckerJob JS] Updating app state...');
+        
+        if (data.permissions) {
+            console.log('[TruckerJob JS] Updating permissions:', data.permissions);
+            AppState.permissions = { ...AppState.permissions, ...data.permissions };
+        }
+        
+        if (data.playerData) {
+            console.log('[TruckerJob JS] Updating player data:', data.playerData);
+            AppState.playerData = { ...AppState.playerData, ...data.playerData };
+        }
+        
+        if (data.vehicles) {
+            console.log('[TruckerJob JS] Updating vehicles:', data.vehicles.length, 'vehicles');
+            AppState.vehicles = data.vehicles;
+        }
+        
+        if (data.jobStatus) {
+            console.log('[TruckerJob JS] Updating job status:', data.jobStatus);
+            AppState.jobActive = data.jobStatus.active || false;
+            AppState.currentLocation = data.jobStatus.currentLocation || {};
+        }
+        
+        // Initialize UI with error handling
+        console.log('[TruckerJob JS] Initializing UI components...');
+        
+        try {
+            updatePermissionUI();
+            console.log('[TruckerJob JS] Permission UI updated');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to update permission UI:', error);
+        }
+        
+        try {
+            updatePlayerDataDisplay();
+            console.log('[TruckerJob JS] Player data display updated');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to update player data display:', error);
+        }
+        
+        try {
+            loadVehicles(AppState.vehicles);
+            console.log('[TruckerJob JS] Vehicles loaded');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to load vehicles:', error);
+        }
+        
+        try {
+            updateJobStatusDisplay();
+            console.log('[TruckerJob JS] Job status display updated');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to update job status display:', error);
+        }
+        
+        try {
+            loadSettings();
+            console.log('[TruckerJob JS] Settings loaded');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to load settings:', error);
+        }
+        
+        // Show dashboard by default
+        console.log('[TruckerJob JS] Showing dashboard tab...');
+        try {
+            showTab('dashboard');
+            console.log('[TruckerJob JS] Dashboard tab shown');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to show dashboard tab:', error);
+        }
+        
+        // Play sound
+        try {
+            Utils.playSound('open');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to play sound:', error);
+        }
+        
+        console.log('[TruckerJob JS] ✅ NUI opened successfully');
+        
+    } catch (error) {
+        console.error('[TruckerJob JS ERROR] Critical error in openNUI:', error);
+        console.error('[TruckerJob JS ERROR] Data was:', data);
+        
+        // Try to show error message to user
+        try {
+            alert('NUI Error: ' + error.message + '. Check console for details.');
+        } catch (alertError) {
+            console.error('[TruckerJob JS ERROR] Could not show error alert:', alertError);
+        }
     }
-    
-    if (data.playerData) {
-        AppState.playerData = { ...AppState.playerData, ...data.playerData };
-    }
-    
-    if (data.vehicles) {
-        AppState.vehicles = data.vehicles;
-    }
-    
-    if (data.jobStatus) {
-        AppState.jobActive = data.jobStatus.active || false;
-        AppState.currentLocation = data.jobStatus.currentLocation || {};
-    }
-    
-    // Initialize UI
-    updatePermissionUI();
-    updatePlayerDataDisplay();
-    loadVehicles(AppState.vehicles);
-    updateJobStatusDisplay();
-    loadSettings();
-    
-    // Show dashboard by default
-    showTab('dashboard');
-    
-    Utils.playSound('open');
 }
 
 function closeNUI() {
@@ -1005,23 +1101,82 @@ if (searchInput) {
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Enhanced Trucker Job NUI Initialized (F6 Fixed Version)');
-    
-    // Add click handlers for modal backdrop
-    const vehicleModal = document.getElementById('vehicle-modal');
-    if (vehicleModal) {
-        vehicleModal.addEventListener('click', function(event) {
-            if (event.target === this || event.target.classList.contains('modal-backdrop')) {
-                closeVehicleModal();
+    try {
+        console.log('[TruckerJob JS] Enhanced Trucker Job NUI Initializing...');
+        
+        // Check for essential elements
+        const essentialElements = [
+            'main-container',
+            'dashboard-tab',
+            'vehicles-tab', 
+            'jobs-tab',
+            'stats-tab',
+            'settings-tab'
+        ];
+        
+        let missingElements = [];
+        essentialElements.forEach(id => {
+            if (!document.getElementById(id)) {
+                missingElements.push(id);
             }
         });
+        
+        if (missingElements.length > 0) {
+            console.error('[TruckerJob JS ERROR] Missing essential elements:', missingElements);
+            alert('NUI Error: Missing HTML elements: ' + missingElements.join(', '));
+            return;
+        }
+        
+        console.log('[TruckerJob JS] All essential elements found');
+        
+        // Add click handlers for modal backdrop
+        const vehicleModal = document.getElementById('vehicle-modal');
+        if (vehicleModal) {
+            vehicleModal.addEventListener('click', function(event) {
+                if (event.target === this || event.target.classList.contains('modal-backdrop')) {
+                    closeVehicleModal();
+                }
+            });
+            console.log('[TruckerJob JS] Vehicle modal handlers added');
+        } else {
+            console.warn('[TruckerJob JS] Vehicle modal not found');
+        }
+        
+        // Initialize settings
+        try {
+            loadSettings();
+            console.log('[TruckerJob JS] Settings loaded');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to load settings:', error);
+        }
+        
+        // Set initial tab
+        try {
+            showTab('dashboard');
+            console.log('[TruckerJob JS] Dashboard tab set as default');
+        } catch (error) {
+            console.error('[TruckerJob JS ERROR] Failed to show dashboard tab:', error);
+        }
+        
+        console.log('[TruckerJob JS] ✅ Enhanced Trucker Job NUI Initialized Successfully');
+        
+        // Send ready message to Lua
+        if (typeof GetParentResourceName === 'function') {
+            try {
+                fetch(`https://${GetParentResourceName()}/nuiReady`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ready: true })
+                }).catch(() => {}); // Ignore errors for this
+            } catch (error) {
+                console.log('[TruckerJob JS] Could not send ready message (normal in browser)');
+            }
+        }
+        
+    } catch (error) {
+        console.error('[TruckerJob JS ERROR] Critical error during initialization:', error);
+        alert('Critical NUI Error: ' + error.message);
     }
-    
-    // Initialize settings
-    loadSettings();
-    
-    // Set initial tab
-    showTab('dashboard');
 });
 
 // Export functions for global access

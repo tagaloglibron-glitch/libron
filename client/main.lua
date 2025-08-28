@@ -191,20 +191,52 @@ end
 -- Safe initialization with QBX availability check
 local function safeInitialization()
     Citizen.CreateThread(function()
-        -- Wait for QBX to be available
-        while GetResourceState('qbx_core') ~= 'started' do
-            Citizen.Wait(1000)
+        local success, error = pcall(function()
+            print("[TruckerJob] Starting safe initialization...")
+            
+            -- Check for core resources
+            local coreFound = false
+            local attempts = 0
+            local maxAttempts = 30 -- 30 seconds max wait
+            
+            while not coreFound and attempts < maxAttempts do
+                if GetResourceState('qbx_core') == 'started' then
+                    print("[TruckerJob] QBX Core found!")
+                    coreFound = true
+                elseif GetResourceState('qb-core') == 'started' then
+                    print("[TruckerJob] QB Core found!")
+                    coreFound = true
+                else
+                    attempts = attempts + 1
+                    print("[TruckerJob] Waiting for core... attempt", attempts)
+                    Citizen.Wait(1000)
+                end
+            end
+            
+            if not coreFound then
+                print("[TruckerJob] WARNING: No core found, running in standalone mode")
+            end
+            
+            -- Wait a bit more for core to fully initialize
+            Citizen.Wait(2000)
+            
+            -- Initialize player data
+            print("[TruckerJob] Initializing player data...")
+            initializePlayerData()
+            
+            -- Initialize the system
+            print("[TruckerJob] Setting initial state...")
+            setInitState()
+            
+            print("[TruckerJob] Creating elements...")
+            createElements()
+            
+            print("[TruckerJob] ✅ Initialization completed successfully")
+        end)
+        
+        if not success then
+            print("[TruckerJob ERROR] Initialization failed:", error)
         end
-        
-        -- Wait a bit more for QBX to fully initialize
-        Citizen.Wait(2000)
-        
-        -- Initialize player data
-        initializePlayerData()
-        
-        -- Initialize the system
-        setInitState()
-        createElements()
     end)
 end
 
@@ -400,23 +432,84 @@ end)
 
 -- FIXED F6 Command - Now works properly with all functions
 RegisterCommand('truckernui', function()
-    Utils.debugPrint("Opening NUI via F6 command")
+    local success, error = pcall(function()
+        print("[TruckerJob] F6 Command triggered")
+        Utils.debugPrint("Opening NUI via F6 command")
+        
+        -- Check if NUI module is loaded
+        if not NUI then
+            print("[TruckerJob ERROR] NUI module not found!")
+            Utils.notify("NUI system error - check console", "error")
+            return
+        end
+        
+        -- Check if Delivery module is loaded
+        if not Delivery then
+            print("[TruckerJob ERROR] Delivery module not found!")
+            Utils.notify("Delivery system error - check console", "error")
+            return
+        end
+        
+        print("[TruckerJob] Preparing NUI data...")
+        local jobData = {
+            active = jobActive,
+            currentLocation = Delivery.getCurrentLocation(),
+            completedDeliveries = Delivery.getCompletedDeliveries(),
+            totalDeliveries = Delivery.getTotalDeliveries()
+        }
+        
+        local permissions = {
+            canRentVehicle = true,      -- Allow rental via F6
+            canReturnVehicle = true,    -- Allow return via F6 
+            fromNPC = false             -- This is via F6, not NPC
+        }
+        
+        print("[TruckerJob] Job Data:", json.encode(jobData))
+        print("[TruckerJob] Permissions:", json.encode(permissions))
+        
+        -- Open NUI with error handling
+        print("[TruckerJob] Calling NUI.open...")
+        NUI.open(jobData, permissions)
+        print("[TruckerJob] NUI.open completed")
+        
+        Utils.notify("NUI should be opening...", "info")
+    end)
     
-    -- Open NUI with proper permissions for F6 usage
-    NUI.open({
-        active = jobActive,
-        currentLocation = Delivery.getCurrentLocation(),
-        completedDeliveries = Delivery.getCompletedDeliveries(),
-        totalDeliveries = Delivery.getTotalDeliveries()
-    }, {
-        canRentVehicle = true,      -- Allow rental via F6
-        canReturnVehicle = true,    -- Allow return via F6 
-        fromNPC = false             -- This is via F6, not NPC
-    })
+    if not success then
+        print("[TruckerJob ERROR] F6 Command failed:", error)
+        Utils.notify("F6 Command failed: " .. tostring(error), "error")
+    end
 end, false)
 
 -- Add F6 key mapping
 RegisterKeyMapping('truckernui', 'Open Trucker Job NUI', 'keyboard', 'F6')
+
+-- Test command for NUI
+RegisterCommand('truckertest', function()
+    print("[TruckerJob] TEST: Running NUI test...")
+    
+    -- Test basic NUI message
+    SendNUIMessage({
+        action = "showNotification",
+        message = "NUI Test Message - If you see this, NUI is working!",
+        type = "info",
+        duration = 5000
+    })
+    
+    -- Test container visibility
+    SetNuiFocus(true, true)
+    SendNUIMessage({
+        action = "openNUI",
+        data = {
+            playerData = { money = 1000, completedDeliveries = 0, totalDeliveries = 0 },
+            vehicles = { { name = "Test Truck", model = "mule", price = 500 } },
+            jobStatus = { active = false, currentLocation = {}, completedDeliveries = 0, totalDeliveries = 0 },
+            permissions = { canRentVehicle = true, canReturnVehicle = false, fromNPC = false }
+        }
+    })
+    
+    print("[TruckerJob] TEST: NUI test messages sent")
+end, false)
 
 RegisterCommand('truckerdebug', function()
     local ped = Utils.PlayerPedId()
@@ -489,15 +582,32 @@ RegisterCommand('truckercheckloc', function(source, args)
     end
 end, false)
 
+-- Resource startup debug
+print("[TruckerJob] ===========================================")
+print("[TruckerJob] 🚛 Enhanced Trucker Job Starting...")
+print("[TruckerJob] Version: 2.0.0 with Modern NUI")
+print("[TruckerJob] ===========================================")
+
 -- Initialize when script starts (safe version)
 Citizen.CreateThread(function()
+    print("[TruckerJob] Main thread started, waiting 1 second...")
     Wait(1000)
     
-    -- Check if we're starting standalone or if QBX is already running
+    -- Check resource states
+    print("[TruckerJob] Checking resource states...")
+    print("[TruckerJob] - qbx_core:", GetResourceState('qbx_core'))
+    print("[TruckerJob] - qb-core:", GetResourceState('qb-core'))
+    print("[TruckerJob] - ox_lib:", GetResourceState('ox_lib'))
+    
+    -- Check if we're starting standalone or if core is already running
     if GetResourceState('qbx_core') == 'started' then
+        print("[TruckerJob] QBX Core is running, starting initialization...")
+        safeInitialization()
+    elseif GetResourceState('qb-core') == 'started' then
+        print("[TruckerJob] QB Core is running, starting initialization...")
         safeInitialization()
     else
-        Utils.debugPrint("⚠️ Waiting for QBX Core to start...")
-        -- QBX will trigger safeInitialization when it starts
+        print("[TruckerJob] ⚠️ No core found, starting anyway...")
+        safeInitialization()
     end
 end)

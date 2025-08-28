@@ -1,7 +1,24 @@
 -- ============================================================================
 -- FILE: client/nui.lua (ENHANCED MODERN VERSION)
 -- ============================================================================
-local QBCore = exports['qb-core']:GetCoreObject()
+
+-- Try to get QBCore safely
+local QBCore = nil
+local qbCoreSuccess, qbCoreError = pcall(function()
+    if GetResourceState('qb-core') == 'started' then
+        QBCore = exports['qb-core']:GetCoreObject()
+        print("[TruckerJob NUI] QBCore loaded successfully")
+    elseif GetResourceState('qbx_core') == 'started' then
+        QBCore = exports.qbx_core
+        print("[TruckerJob NUI] QBX Core loaded successfully")
+    else
+        print("[TruckerJob NUI] No QB/QBX Core found, running in standalone mode")
+    end
+end)
+
+if not qbCoreSuccess then
+    print("[TruckerJob NUI ERROR] Failed to load core:", qbCoreError)
+end
 
 local Utils = require 'client.utils'
 local NUI = {}
@@ -35,49 +52,95 @@ local function getVehiclesList()
 end
 
 function NUI.open(jobData, permissions)
-    jobData = jobData or {}
-    if nuiOpen then 
-        NUI.updateJobStatus(jobData)
-        return 
-    end
+    local success, error = pcall(function()
+        print("[TruckerJob NUI] Starting NUI.open function...")
+        
+        jobData = jobData or {}
+        if nuiOpen then 
+            print("[TruckerJob NUI] NUI already open, updating job status...")
+            NUI.updateJobStatus(jobData)
+            return 
+        end
 
-    Utils.debugPrint("🟢 Opening NUI with jobData:", json.encode(jobData))
+        print("[TruckerJob NUI] Job Data received:", json.encode(jobData))
+        Utils.debugPrint("🟢 Opening NUI with jobData:", json.encode(jobData))
 
-    local playerData = QBCore.Functions.GetPlayerData() or {}
-    local money = 0
-    if playerData.money then
-        money = (tonumber(playerData.money.cash) or 0) + (tonumber(playerData.money.bank) or 0)
-    end
+        -- Check QBCore availability with error handling
+        local playerData = {}
+        local money = 0
+        
+        local qbSuccess, qbError = pcall(function()
+            if QBCore and QBCore.Functions then
+                print("[TruckerJob NUI] QBCore found, getting player data...")
+                playerData = QBCore.Functions.GetPlayerData() or {}
+                if playerData.money then
+                    money = (tonumber(playerData.money.cash) or 0) + (tonumber(playerData.money.bank) or 0)
+                    print("[TruckerJob NUI] Player money:", money)
+                else
+                    print("[TruckerJob NUI] No money data found in playerData")
+                end
+            else
+                print("[TruckerJob NUI] QBCore not found, using default values")
+            end
+        end)
+        
+        if not qbSuccess then
+            print("[TruckerJob NUI ERROR] QBCore error:", qbError)
+        end
 
-    currentData = {
-        playerData = {
-            money = money,
-            completedDeliveries = jobData.completedDeliveries or 0,
-            totalDeliveries = jobData.totalDeliveries or 0
-        },
-        vehicles = getVehiclesList(),
-        jobStatus = {
-            active = jobData.active or false,
-            currentLocation = jobData.currentLocation or {},
-            completedDeliveries = jobData.completedDeliveries or 0,
-            totalDeliveries = jobData.totalDeliveries or 0
-        },
-        permissions = permissions or {
-            canRentVehicle = false,
-            canReturnVehicle = false,
-            fromNPC = false
+        -- Get vehicles list with error handling
+        print("[TruckerJob NUI] Getting vehicles list...")
+        local vehicles = {}
+        local vehicleSuccess, vehicleError = pcall(function()
+            vehicles = getVehiclesList()
+            print("[TruckerJob NUI] Found", #vehicles, "vehicles")
+        end)
+        
+        if not vehicleSuccess then
+            print("[TruckerJob NUI ERROR] Vehicle list error:", vehicleError)
+        end
+
+        print("[TruckerJob NUI] Building current data...")
+        currentData = {
+            playerData = {
+                money = money,
+                completedDeliveries = jobData.completedDeliveries or 0,
+                totalDeliveries = jobData.totalDeliveries or 0
+            },
+            vehicles = vehicles,
+            jobStatus = {
+                active = jobData.active or false,
+                currentLocation = jobData.currentLocation or {},
+                completedDeliveries = jobData.completedDeliveries or 0,
+                totalDeliveries = jobData.totalDeliveries or 0
+            },
+            permissions = permissions or {
+                canRentVehicle = false,
+                canReturnVehicle = false,
+                fromNPC = false
+            }
         }
-    }
 
-    nuiOpen = true
-    SetNuiFocus(true, true)
+        print("[TruckerJob NUI] Current data built:", json.encode(currentData))
 
-    SendNUIMessage({
-        action = "openNUI",
-        data = currentData
-    })
+        print("[TruckerJob NUI] Setting NUI focus...")
+        nuiOpen = true
+        SetNuiFocus(true, true)
 
-    Utils.debugPrint("✅ NUI opened successfully")
+        print("[TruckerJob NUI] Sending NUI message...")
+        SendNUIMessage({
+            action = "openNUI",
+            data = currentData
+        })
+
+        print("[TruckerJob NUI] ✅ NUI opened successfully")
+        Utils.debugPrint("✅ NUI opened successfully")
+    end)
+    
+    if not success then
+        print("[TruckerJob NUI ERROR] NUI.open failed:", error)
+        Utils.notify("NUI Error: " .. tostring(error), "error")
+    end
 end
 
 
